@@ -1,3 +1,3 @@
-module not-secure
+module github.com/yaakovlew/not_secure
 
-go 1.22.5
+go 1.21.1

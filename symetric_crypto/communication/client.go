@@ -6,7 +6,7 @@ import (
 	"net"
 	"net/http"
 
-	"not-secure/symetric_crypto/communication/connection"
+	"github.com/yaakovlew/not_secure/symetric_crypto/communication/connection"
 )
 
 func NewStreamCryptoClient(key []byte, initNewConn func(key []byte) (cipher.Stream, error)) *http.Client {

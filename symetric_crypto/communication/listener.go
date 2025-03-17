@@ -4,7 +4,7 @@ import (
 	"crypto/cipher"
 	"net"
 
-	"not-secure/symetric_crypto/communication/connection"
+	"github.com/yaakovlew/not_secure/symetric_crypto/communication/connection"
 )
 
 type SymmetricCryptoListener struct {
