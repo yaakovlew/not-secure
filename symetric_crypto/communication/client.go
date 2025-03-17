@@ -1,13 +1,15 @@
-package streamcrypto
+package communication
 
 import (
 	"context"
 	"crypto/cipher"
 	"net"
 	"net/http"
+
+	"not-secure/symetric_crypto/communication/connection"
 )
 
-func NewStreamCryptoClient(stream cipher.Stream) *http.Client {
+func NewStreamCryptoClient(key []byte, initNewConn func(key []byte) (cipher.Stream, error)) *http.Client {
 	dialer := &net.Dialer{}
 
 	transport := &http.Transport{
@@ -17,7 +19,12 @@ func NewStreamCryptoClient(stream cipher.Stream) *http.Client {
 				return nil, err
 			}
 
-			encConn, err := NewStreamCryptoConn(conn, stream)
+			stream, err := initNewConn(key)
+			if err != nil {
+				return nil, err
+			}
+
+			encConn, err := connection.NewStreamCryptoConn(conn, stream)
 
 			return encConn, err
 		},

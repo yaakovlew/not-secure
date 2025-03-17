@@ -1,24 +1,28 @@
-package server
+package communication
 
 import (
 	"context"
 	"crypto/cipher"
 	"net"
 	"net/http"
-
-	streamcrypto "not-secure/internal/adapter/stream_crypto"
 )
 
 type SecureHTTPServer struct {
 	server *http.Server
-	stream cipher.Stream
+	key    []byte
+
+	initFunc func(key []byte) (cipher.Stream, error)
 }
 
-func NewSecureHTTPServer(stream cipher.Stream, handler http.Handler) *SecureHTTPServer {
+func NewSecureHTTPServer(handler http.Handler, key []byte, initFunc func(key []byte) (cipher.Stream, error)) *SecureHTTPServer {
 	return &SecureHTTPServer{
 		server: &http.Server{
 			Handler: handler,
 		},
+
+		key: key,
+
+		initFunc: initFunc,
 	}
 }
 
@@ -29,7 +33,7 @@ func (s *SecureHTTPServer) Start(addr string) error {
 	}
 	defer ln.Close()
 
-	encryptedLn := streamcrypto.NewStreamCryptoListener(ln, s.stream)
+	encryptedLn := NewSymmetriCryptoListener(ln, s.key, s.initFunc)
 
 	if err := s.server.Serve(encryptedLn); err != nil {
 		return err

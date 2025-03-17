@@ -1,4 +1,4 @@
-package streamcrypto
+package connection
 
 import (
 	"crypto/cipher"
@@ -8,6 +8,7 @@ import (
 
 type StreamCryptoConn struct {
 	net.Conn
+
 	stream cipher.Stream
 }
 
@@ -25,7 +26,7 @@ func (e *StreamCryptoConn) Read(b []byte) (n int, err error) {
 		return n, err
 	}
 
-	e.stream.XORKeyStream(b, ciphertext)
+	e.stream.XORKeyStream(b[:n], ciphertext[:n])
 
 	return n, nil
 }
