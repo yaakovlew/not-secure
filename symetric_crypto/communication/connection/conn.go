@@ -7,8 +7,8 @@ import (
 
 type Encryption interface {
 	InitCrypto() (Encryption, error)
-	Encrypt(b, ciphertext []byte)
-	Decrypt(b, ciphertext []byte)
+	Encrypt(text []byte) ([]byte, error)
+	Decrypt(text []byte) ([]byte, error)
 }
 
 type StreamCryptoConn struct {
@@ -31,15 +31,20 @@ func (e *StreamCryptoConn) Read(b []byte) (n int, err error) {
 		return n, err
 	}
 
-	e.encryption.Decrypt(b[:n], ciphertext[:n])
+	if data, err := e.encryption.Decrypt(ciphertext[:n]); err != nil {
+		return n, err
+	} else {
+		copy(b, data)
+	}
 
 	return n, nil
 }
 
 func (e *StreamCryptoConn) Write(b []byte) (n int, err error) {
-	ciphertext := make([]byte, len(b))
-
-	e.encryption.Encrypt(b, ciphertext)
+	ciphertext, err := e.encryption.Encrypt(b)
+	if err != nil {
+		return n, err
+	}
 
 	return e.Conn.Write(ciphertext)
 }
