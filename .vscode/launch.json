@@ -45,6 +45,20 @@
             "request": "launch",
             "mode": "auto",
             "program": "${workspaceFolder}/payload/des3/server"
+        },
+        {
+            "name": "seal-client",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/payload/seal/client"
+        },
+        {
+            "name": "seal-server",
+            "type": "go",
+            "request": "launch",
+            "mode": "auto",
+            "program": "${workspaceFolder}/payload/seal/server"
         }
     ]
 }
