@@ -8,7 +8,7 @@ import (
 )
 
 type AESServer struct {
-	server *communication.SecureHTTPServer
+	server *communication.SymetricCryptoHTTPServer
 }
 
 func NewAESServer(handler http.Handler, key []byte) *AESServer {
@@ -18,7 +18,7 @@ func NewAESServer(handler http.Handler, key []byte) *AESServer {
 	}
 
 	return &AESServer{
-		server: communication.NewSecureHTTPServer(handler, key, aesCrypto),
+		server: communication.NewSymetricCryptoHTTPServer(handler, key, aesCrypto),
 	}
 }
 

@@ -8,7 +8,7 @@ import (
 )
 
 type DESServer struct {
-	server *communication.SecureHTTPServer
+	server *communication.SymetricCryptoHTTPServer
 }
 
 func NewDESServer(handler http.Handler, key []byte) *DESServer {
@@ -18,7 +18,7 @@ func NewDESServer(handler http.Handler, key []byte) *DESServer {
 	}
 
 	return &DESServer{
-		server: communication.NewSecureHTTPServer(handler, key, desCrypto),
+		server: communication.NewSymetricCryptoHTTPServer(handler, key, desCrypto),
 	}
 }
 

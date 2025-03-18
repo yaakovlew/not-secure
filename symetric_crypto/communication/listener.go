@@ -33,5 +33,5 @@ func (el SymmetricCryptoListener) Accept() (net.Conn, error) {
 		return nil, err
 	}
 
-	return connection.NewStreamCryptoConn(conn, el.encryption)
+	return connection.NewSymetricCryptoConn(conn, el.encryption)
 }

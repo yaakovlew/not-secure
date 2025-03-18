@@ -8,7 +8,7 @@ import (
 	"github.com/yaakovlew/not_secure/symetric_crypto/communication/connection"
 )
 
-func NewStreamCryptoClient(key []byte, encryption connection.Encryption) *http.Client {
+func NewSymetricCryptoClient(key []byte, encryption connection.Encryption) *http.Client {
 	dialer := &net.Dialer{}
 
 	transport := &http.Transport{
@@ -23,7 +23,7 @@ func NewStreamCryptoClient(key []byte, encryption connection.Encryption) *http.C
 				return nil, err
 			}
 
-			encConn, err := connection.NewStreamCryptoConn(conn, encryption)
+			encConn, err := connection.NewSymetricCryptoConn(conn, encryption)
 			if err != nil {
 				return nil, err
 			}

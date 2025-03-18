@@ -12,5 +12,5 @@ func HTTPDESClient(key []byte) *http.Client {
 		return nil
 	}
 
-	return communication.NewStreamCryptoClient(key, desCrypto)
+	return communication.NewSymetricCryptoClient(key, desCrypto)
 }

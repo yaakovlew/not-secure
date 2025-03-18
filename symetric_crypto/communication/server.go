@@ -8,15 +8,15 @@ import (
 	"github.com/yaakovlew/not_secure/symetric_crypto/communication/connection"
 )
 
-type SecureHTTPServer struct {
+type SymetricCryptoHTTPServer struct {
 	server *http.Server
 	key    []byte
 
 	encryption connection.Encryption
 }
 
-func NewSecureHTTPServer(handler http.Handler, key []byte, encryption connection.Encryption) *SecureHTTPServer {
-	return &SecureHTTPServer{
+func NewSymetricCryptoHTTPServer(handler http.Handler, key []byte, encryption connection.Encryption) *SymetricCryptoHTTPServer {
+	return &SymetricCryptoHTTPServer{
 		server: &http.Server{
 			Handler: handler,
 		},
@@ -27,7 +27,7 @@ func NewSecureHTTPServer(handler http.Handler, key []byte, encryption connection
 	}
 }
 
-func (s *SecureHTTPServer) Start(addr string) error {
+func (s *SymetricCryptoHTTPServer) Start(addr string) error {
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
 		return err
@@ -43,7 +43,7 @@ func (s *SecureHTTPServer) Start(addr string) error {
 	return nil
 }
 
-func (s *SecureHTTPServer) Stop(ctx context.Context) (err error) {
+func (s *SymetricCryptoHTTPServer) Stop(ctx context.Context) (err error) {
 	err = s.server.Shutdown(ctx)
 
 	return

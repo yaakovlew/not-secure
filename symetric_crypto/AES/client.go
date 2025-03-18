@@ -12,5 +12,5 @@ func HTTPAESClient(key []byte) *http.Client {
 		return nil
 	}
 
-	return communication.NewStreamCryptoClient(key, aesCrypto)
+	return communication.NewSymetricCryptoClient(key, aesCrypto)
 }
