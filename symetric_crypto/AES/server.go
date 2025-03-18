@@ -12,8 +12,13 @@ type AESServer struct {
 }
 
 func NewAESServer(handler http.Handler, key []byte) *AESServer {
+	aesCrypto, err := NewAESCrypto(key)
+	if err != nil {
+		return nil
+	}
+
 	return &AESServer{
-		server: communication.NewSecureHTTPServer(handler, key, initNewAESStream),
+		server: communication.NewSecureHTTPServer(handler, key, aesCrypto),
 	}
 }
 

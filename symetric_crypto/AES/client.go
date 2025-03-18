@@ -7,5 +7,10 @@ import (
 )
 
 func HTTPAESClient(key []byte) *http.Client {
-	return communication.NewStreamCryptoClient(key, initNewAESStream)
+	aesCrypto, err := NewAESCrypto(key)
+	if err != nil {
+		return nil
+	}
+
+	return communication.NewStreamCryptoClient(key, aesCrypto)
 }

@@ -1,21 +1,26 @@
 package connection
 
 import (
-	"crypto/cipher"
 	"net"
 	"time"
 )
 
+type Encryption interface {
+	InitCrypto() (Encryption, error)
+	Encrypt(b, ciphertext []byte)
+	Decrypt(b, ciphertext []byte)
+}
+
 type StreamCryptoConn struct {
 	net.Conn
 
-	stream cipher.Stream
+	encryption Encryption
 }
 
-func NewStreamCryptoConn(conn net.Conn, stream cipher.Stream) (*StreamCryptoConn, error) {
+func NewStreamCryptoConn(conn net.Conn, encryption Encryption) (*StreamCryptoConn, error) {
 	return &StreamCryptoConn{
-		Conn:   conn,
-		stream: stream,
+		Conn:       conn,
+		encryption: encryption,
 	}, nil
 }
 
@@ -26,14 +31,15 @@ func (e *StreamCryptoConn) Read(b []byte) (n int, err error) {
 		return n, err
 	}
 
-	e.stream.XORKeyStream(b[:n], ciphertext[:n])
+	e.encryption.Decrypt(b[:n], ciphertext[:n])
 
 	return n, nil
 }
 
 func (e *StreamCryptoConn) Write(b []byte) (n int, err error) {
 	ciphertext := make([]byte, len(b))
-	e.stream.XORKeyStream(ciphertext, b)
+
+	e.encryption.Encrypt(b, ciphertext)
 
 	return e.Conn.Write(ciphertext)
 }

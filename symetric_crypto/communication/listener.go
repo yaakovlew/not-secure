@@ -1,7 +1,6 @@
 package communication
 
 import (
-	"crypto/cipher"
 	"net"
 
 	"github.com/yaakovlew/not_secure/symetric_crypto/communication/connection"
@@ -10,29 +9,29 @@ import (
 type SymmetricCryptoListener struct {
 	net.Listener
 
-	key      []byte
-	initFunc func(key []byte) (cipher.Stream, error)
+	key        []byte
+	encryption connection.Encryption
 }
 
-func NewSymmetriCryptoListener(ln net.Listener, key []byte, initNewConn func(key []byte) (cipher.Stream, error)) *SymmetricCryptoListener {
+func NewSymmetriCryptoListener(ln net.Listener, key []byte, encryption connection.Encryption) *SymmetricCryptoListener {
 	return &SymmetricCryptoListener{
 		Listener: ln,
 
-		key:      key,
-		initFunc: initNewConn,
+		key:        key,
+		encryption: encryption,
 	}
 }
 
-func (el *SymmetricCryptoListener) Accept() (net.Conn, error) {
+func (el SymmetricCryptoListener) Accept() (net.Conn, error) {
 	conn, err := el.Listener.Accept()
 	if err != nil {
 		return nil, err
 	}
 
-	stream, err := el.initFunc(el.key)
+	el.encryption, err = el.encryption.InitCrypto()
 	if err != nil {
 		return nil, err
 	}
 
-	return connection.NewStreamCryptoConn(conn, stream)
+	return connection.NewStreamCryptoConn(conn, el.encryption)
 }

@@ -2,19 +2,20 @@ package communication
 
 import (
 	"context"
-	"crypto/cipher"
 	"net"
 	"net/http"
+
+	"github.com/yaakovlew/not_secure/symetric_crypto/communication/connection"
 )
 
 type SecureHTTPServer struct {
 	server *http.Server
 	key    []byte
 
-	initFunc func(key []byte) (cipher.Stream, error)
+	encryption connection.Encryption
 }
 
-func NewSecureHTTPServer(handler http.Handler, key []byte, initFunc func(key []byte) (cipher.Stream, error)) *SecureHTTPServer {
+func NewSecureHTTPServer(handler http.Handler, key []byte, encryption connection.Encryption) *SecureHTTPServer {
 	return &SecureHTTPServer{
 		server: &http.Server{
 			Handler: handler,
@@ -22,7 +23,7 @@ func NewSecureHTTPServer(handler http.Handler, key []byte, initFunc func(key []b
 
 		key: key,
 
-		initFunc: initFunc,
+		encryption: encryption,
 	}
 }
 
@@ -33,7 +34,7 @@ func (s *SecureHTTPServer) Start(addr string) error {
 	}
 	defer ln.Close()
 
-	encryptedLn := NewSymmetriCryptoListener(ln, s.key, s.initFunc)
+	encryptedLn := NewSymmetriCryptoListener(ln, s.key, s.encryption)
 
 	if err := s.server.Serve(encryptedLn); err != nil {
 		return err
