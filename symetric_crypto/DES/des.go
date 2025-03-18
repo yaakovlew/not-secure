@@ -1,12 +1,16 @@
 package des
 
 import (
+	"bytes"
 	"crypto/cipher"
 	"crypto/des"
 	"errors"
+	"fmt"
 
 	"github.com/yaakovlew/not_secure/symetric_crypto/communication/connection"
 )
+
+var errInvalidKeySize = errors.New("invalid key size for DES: must be 8 bytes")
 
 type DESCrypto struct {
 	key   []byte
@@ -37,11 +41,32 @@ func (dsc *DESCrypto) InitCrypto() (connection.Encryption, error) {
 	return NewDESCrypto(dsc.key)
 }
 
+func (dsc *DESCrypto) pad(src []byte) []byte {
+	padding := des.BlockSize - len(src)%des.BlockSize
+	padText := bytes.Repeat([]byte{byte(padding)}, padding)
+	return append(src, padText...)
+}
+
+func (dsc *DESCrypto) unpad(src []byte) ([]byte, error) {
+	length := len(src)
+	if length == 0 {
+		return nil, fmt.Errorf("input data is empty")
+	}
+
+	padding := int(src[length-1])
+	if padding > length || padding > des.BlockSize {
+		return nil, fmt.Errorf("invalid padding size")
+	}
+
+	return src[:length-padding], nil
+}
+
 func (dsc *DESCrypto) Encrypt(b []byte) ([]byte, error) {
-	ciphertext := make([]byte, len(b))
+	paddedData := dsc.pad(b)
+	ciphertext := make([]byte, len(paddedData))
 
 	mode := cipher.NewCBCEncrypter(dsc.block, dsc.iv)
-	mode.CryptBlocks(ciphertext, b)
+	mode.CryptBlocks(ciphertext, paddedData)
 
 	return ciphertext, nil
 }
@@ -52,7 +77,5 @@ func (dsc *DESCrypto) Decrypt(ciphertext []byte) ([]byte, error) {
 	mode := cipher.NewCBCDecrypter(dsc.block, dsc.iv)
 	mode.CryptBlocks(b, ciphertext)
 
-	return b, nil
+	return dsc.unpad(b)
 }
-
-var errInvalidKeySize = errors.New("invalid key size for DES: must be 8 bytes")
