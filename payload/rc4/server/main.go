@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	seal "github.com/yaakovlew/not_secure/symetric_crypto/SEAL"
+	seal "github.com/yaakovlew/not_secure/symetric_crypto/RC4"
 )
 
 const (
@@ -52,7 +52,7 @@ func initRoutes() http.Handler {
 }
 
 func main() {
-	server := seal.NewSEALServer(initRoutes(), []byte(key))
+	server := seal.NewRC4Server(initRoutes(), []byte(key))
 
 	server.Start(":8000")
 }

@@ -7,7 +7,7 @@ import (
 	"io"
 	"net/http"
 
-	des "github.com/yaakovlew/not_secure/symetric_crypto/SEAL"
+	des "github.com/yaakovlew/not_secure/symetric_crypto/RC4"
 )
 
 const (
@@ -31,7 +31,7 @@ func main() {
 		}
 
 		req, err := http.NewRequest("POST", "http://localhost:8000", bytes.NewBuffer(jsonBody))
-		resp, err := des.HTTPSEALClient([]byte(key)).Do(req)
+		resp, err := des.HTTPRC4Client([]byte(key)).Do(req)
 		if err != nil {
 			panic(err)
 		}
