@@ -1,14 +1,14 @@
-package communication
+package client
 
 import (
 	"context"
 	"net"
 	"net/http"
 
-	"github.com/yaakovlew/not_secure/symetric_crypto/communication/connection"
+	"github.com/yaakovlew/not_secure/crypto/communication/connection"
 )
 
-func NewSymetricCryptoClient(key []byte, encryption connection.Encryption) *http.Client {
+func NewCryptoClient(encryption connection.Encryption, key []byte) *http.Client {
 	dialer := &net.Dialer{}
 
 	transport := &http.Transport{
@@ -23,7 +23,7 @@ func NewSymetricCryptoClient(key []byte, encryption connection.Encryption) *http
 				return nil, err
 			}
 
-			encConn, err := connection.NewSymetricCryptoConn(conn, encryption)
+			encConn, err := connection.NewCryptoConn(conn, encryption)
 			if err != nil {
 				return nil, err
 			}

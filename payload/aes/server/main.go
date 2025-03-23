@@ -3,9 +3,11 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 
-	oes "github.com/yaakovlew/not_secure/symetric_crypto/AES"
+	"github.com/yaakovlew/not_secure/crypto/aes"
+	server "github.com/yaakovlew/not_secure/http_server"
 )
 
 const (
@@ -52,7 +54,17 @@ func initRoutes() http.Handler {
 }
 
 func main() {
-	server := oes.NewAESServer(initRoutes(), []byte(key))
+	aesTCP, err := aes.NewAESCrypto([]byte(key))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	serv := &http.Server{
+		Handler: initRoutes(),
+		Addr:    ":8000",
+	}
+
+	server := server.NewCryptoHTTPServer(serv, aesTCP, []byte(key))
 
 	server.Start(":8000")
 }

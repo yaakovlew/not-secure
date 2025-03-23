@@ -5,9 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 
-	des "github.com/yaakovlew/not_secure/symetric_crypto/DES"
+	des "github.com/yaakovlew/not_secure/crypto/DES"
+	client "github.com/yaakovlew/not_secure/http_client"
 )
 
 const (
@@ -20,6 +22,12 @@ type reqinput struct {
 
 func main() {
 	inpString := "abc"
+
+	desTCP, err := des.NewDESCrypto([]byte(key))
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	for i := 0; i < 1000; i++ {
 		reqData := reqinput{
 			Data: inpString,
@@ -31,7 +39,7 @@ func main() {
 		}
 
 		req, err := http.NewRequest("POST", "http://localhost:8000", bytes.NewBuffer(jsonBody))
-		resp, err := des.HTTPDESClient([]byte(key)).Do(req)
+		resp, err := client.NewCryptoClient(desTCP, []byte(key)).Do(req)
 		if err != nil {
 			panic(err)
 		}

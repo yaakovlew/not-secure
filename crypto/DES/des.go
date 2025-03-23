@@ -1,4 +1,4 @@
-package des3
+package des
 
 import (
 	"bytes"
@@ -7,47 +7,47 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/yaakovlew/not_secure/symetric_crypto/communication/connection"
+	"github.com/yaakovlew/not_secure/crypto/communication/connection"
 )
 
-var errInvalidKeySize = errors.New("invalid key size for 3DES: must be 24 bytes")
+var errInvalidKeySize = errors.New("invalid key size for DES: must be 8 bytes")
 
-type TripleDESCrypto struct {
+type DESCrypto struct {
 	key   []byte
 	block cipher.Block
 	iv    []byte
 }
 
-func NewTripleDESCrypto(key []byte) (*TripleDESCrypto, error) {
-	if len(key) != 24 {
+func NewDESCrypto(key []byte) (*DESCrypto, error) {
+	if len(key) != des.BlockSize {
 		return nil, errInvalidKeySize
 	}
 
-	block, err := des.NewTripleDESCipher(key)
+	block, err := des.NewCipher(key)
 	if err != nil {
 		return nil, err
 	}
 
 	iv := make([]byte, des.BlockSize)
 
-	return &TripleDESCrypto{
+	return &DESCrypto{
 		key:   key,
 		block: block,
 		iv:    iv,
 	}, nil
 }
 
-func (tdsc *TripleDESCrypto) InitCrypto() (connection.Encryption, error) {
-	return NewTripleDESCrypto(tdsc.key)
+func (dsc *DESCrypto) InitCrypto() (connection.Encryption, error) {
+	return NewDESCrypto(dsc.key)
 }
 
-func (tdsc *TripleDESCrypto) pad(src []byte) []byte {
+func (dsc *DESCrypto) pad(src []byte) []byte {
 	padding := des.BlockSize - len(src)%des.BlockSize
 	padText := bytes.Repeat([]byte{byte(padding)}, padding)
 	return append(src, padText...)
 }
 
-func (tdsc *TripleDESCrypto) unpad(src []byte) ([]byte, error) {
+func (dsc *DESCrypto) unpad(src []byte) ([]byte, error) {
 	length := len(src)
 	if length == 0 {
 		return nil, fmt.Errorf("input data is empty")
@@ -61,21 +61,21 @@ func (tdsc *TripleDESCrypto) unpad(src []byte) ([]byte, error) {
 	return src[:length-padding], nil
 }
 
-func (tdsc *TripleDESCrypto) Encrypt(b []byte) ([]byte, error) {
-	paddedData := tdsc.pad(b)
+func (dsc *DESCrypto) Encrypt(b []byte) ([]byte, error) {
+	paddedData := dsc.pad(b)
 	ciphertext := make([]byte, len(paddedData))
 
-	mode := cipher.NewCBCEncrypter(tdsc.block, tdsc.iv)
+	mode := cipher.NewCBCEncrypter(dsc.block, dsc.iv)
 	mode.CryptBlocks(ciphertext, paddedData)
 
 	return ciphertext, nil
 }
 
-func (tdsc *TripleDESCrypto) Decrypt(ciphertext []byte) ([]byte, error) {
+func (dsc *DESCrypto) Decrypt(ciphertext []byte) ([]byte, error) {
 	b := make([]byte, len(ciphertext))
 
-	mode := cipher.NewCBCDecrypter(tdsc.block, tdsc.iv)
+	mode := cipher.NewCBCDecrypter(dsc.block, dsc.iv)
 	mode.CryptBlocks(b, ciphertext)
 
-	return tdsc.unpad(b)
+	return dsc.unpad(b)
 }

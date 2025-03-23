@@ -3,9 +3,11 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 
-	des "github.com/yaakovlew/not_secure/symetric_crypto/DES"
+	des "github.com/yaakovlew/not_secure/crypto/DES"
+	server "github.com/yaakovlew/not_secure/http_server"
 )
 
 const (
@@ -52,7 +54,17 @@ func initRoutes() http.Handler {
 }
 
 func main() {
-	server := des.NewDESServer(initRoutes(), []byte(key))
+	desTCP, err := des.NewDESCrypto([]byte(key))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	serv := &http.Server{
+		Handler: initRoutes(),
+		Addr:    ":8000",
+	}
+
+	server := server.NewCryptoHTTPServer(serv, desTCP, []byte(key))
 
 	server.Start(":8000")
 }

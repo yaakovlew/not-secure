@@ -11,20 +11,20 @@ type Encryption interface {
 	Decrypt(text []byte) ([]byte, error)
 }
 
-type SymetricCryptoConn struct {
+type CryptoConn struct {
 	net.Conn
 
 	encryption Encryption
 }
 
-func NewSymetricCryptoConn(conn net.Conn, encryption Encryption) (*SymetricCryptoConn, error) {
-	return &SymetricCryptoConn{
+func NewCryptoConn(conn net.Conn, encryption Encryption) (*CryptoConn, error) {
+	return &CryptoConn{
 		Conn:       conn,
 		encryption: encryption,
 	}, nil
 }
 
-func (e *SymetricCryptoConn) Read(b []byte) (n int, err error) {
+func (e *CryptoConn) Read(b []byte) (n int, err error) {
 	ciphertext := make([]byte, len(b))
 	n, err = e.Conn.Read(ciphertext)
 	if err != nil {
@@ -40,7 +40,7 @@ func (e *SymetricCryptoConn) Read(b []byte) (n int, err error) {
 	return n, nil
 }
 
-func (e *SymetricCryptoConn) Write(b []byte) (n int, err error) {
+func (e *CryptoConn) Write(b []byte) (n int, err error) {
 	ciphertext, err := e.encryption.Encrypt(b)
 	if err != nil {
 		return n, err
@@ -49,26 +49,26 @@ func (e *SymetricCryptoConn) Write(b []byte) (n int, err error) {
 	return e.Conn.Write(ciphertext)
 }
 
-func (e *SymetricCryptoConn) Close() error {
+func (e *CryptoConn) Close() error {
 	return e.Conn.Close()
 }
 
-func (e *SymetricCryptoConn) LocalAddr() net.Addr {
+func (e *CryptoConn) LocalAddr() net.Addr {
 	return e.Conn.LocalAddr()
 }
 
-func (e *SymetricCryptoConn) RemoteAddr() net.Addr {
+func (e *CryptoConn) RemoteAddr() net.Addr {
 	return e.Conn.RemoteAddr()
 }
 
-func (e *SymetricCryptoConn) SetDeadline(t time.Time) error {
+func (e *CryptoConn) SetDeadline(t time.Time) error {
 	return e.Conn.SetDeadline(t)
 }
 
-func (e *SymetricCryptoConn) SetReadDeadline(t time.Time) error {
+func (e *CryptoConn) SetReadDeadline(t time.Time) error {
 	return e.Conn.SetReadDeadline(t)
 }
 
-func (e *SymetricCryptoConn) SetWriteDeadline(t time.Time) error {
+func (e *CryptoConn) SetWriteDeadline(t time.Time) error {
 	return e.Conn.SetWriteDeadline(t)
 }

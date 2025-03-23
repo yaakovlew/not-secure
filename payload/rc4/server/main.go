@@ -3,9 +3,11 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 
-	seal "github.com/yaakovlew/not_secure/symetric_crypto/RC4"
+	rc4 "github.com/yaakovlew/not_secure/crypto/RC4"
+	server "github.com/yaakovlew/not_secure/http_server"
 )
 
 const (
@@ -52,7 +54,17 @@ func initRoutes() http.Handler {
 }
 
 func main() {
-	server := seal.NewRC4Server(initRoutes(), []byte(key))
+	rc4TCP, err := rc4.NewRC4Crypto([]byte(key))
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	serv := &http.Server{
+		Handler: initRoutes(),
+		Addr:    ":8000",
+	}
+
+	server := server.NewCryptoHTTPServer(serv, rc4TCP, []byte(key))
 
 	server.Start(":8000")
 }
