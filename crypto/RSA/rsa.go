@@ -88,3 +88,7 @@ func (s *RSAEncryptor) chunkBy(items []byte, chunkSize int) (chunks [][]byte) {
 	}
 	return append(chunks, items)
 }
+
+func (s *RSAEncryptor) IsHasToReturnSmth() bool {
+	return false
+}

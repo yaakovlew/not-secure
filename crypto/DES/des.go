@@ -4,10 +4,14 @@ import (
 	"bytes"
 	"crypto/cipher"
 	"crypto/des"
+	"encoding/binary"
 	"errors"
-	"fmt"
 
 	"github.com/yaakovlew/not_secure/crypto/communication/connection"
+)
+
+const (
+	maxBuffSize = 4096
 )
 
 var errInvalidKeySize = errors.New("invalid key size for DES: must be 8 bytes")
@@ -16,6 +20,11 @@ type DESCrypto struct {
 	key   []byte
 	block cipher.Block
 	iv    []byte
+
+	encReadBuff []byte
+	readBuff    []byte
+
+	msgLen uint32
 }
 
 func NewDESCrypto(key []byte) (*DESCrypto, error) {
@@ -31,9 +40,13 @@ func NewDESCrypto(key []byte) (*DESCrypto, error) {
 	iv := make([]byte, des.BlockSize)
 
 	return &DESCrypto{
-		key:   key,
-		block: block,
-		iv:    iv,
+		msgLen: 0,
+		key:    key,
+		block:  block,
+		iv:     iv,
+
+		encReadBuff: nil,
+		readBuff:    nil,
 	}, nil
 }
 
@@ -41,41 +54,84 @@ func (dsc *DESCrypto) InitCrypto() (connection.Encryption, error) {
 	return NewDESCrypto(dsc.key)
 }
 
-func (dsc *DESCrypto) pad(src []byte) []byte {
+func (dsc *DESCrypto) pKCS5Padding(src []byte) []byte {
 	padding := des.BlockSize - len(src)%des.BlockSize
 	padText := bytes.Repeat([]byte{byte(padding)}, padding)
 	return append(src, padText...)
 }
 
-func (dsc *DESCrypto) unpad(src []byte) ([]byte, error) {
+func (dsc *DESCrypto) pKCS5UnPadding(src []byte) []byte {
 	length := len(src)
-	if length == 0 {
-		return nil, fmt.Errorf("input data is empty")
-	}
+	unpadding := int(src[length-1])
 
-	padding := int(src[length-1])
-	if padding > length || padding > des.BlockSize {
-		return nil, fmt.Errorf("invalid padding size")
-	}
-
-	return src[:length-padding], nil
+	return src[:(length - unpadding)]
 }
 
-func (dsc *DESCrypto) Encrypt(b []byte) ([]byte, error) {
-	paddedData := dsc.pad(b)
-	ciphertext := make([]byte, len(paddedData))
+func (dsc *DESCrypto) Encrypt(plainText []byte) ([]byte, error) {
+	origData := dsc.pKCS5Padding(plainText)
 
-	mode := cipher.NewCBCEncrypter(dsc.block, dsc.iv)
-	mode.CryptBlocks(ciphertext, paddedData)
+	blockMode := cipher.NewCBCEncrypter(dsc.block, dsc.iv)
 
-	return ciphertext, nil
+	cryted := make([]byte, len(origData))
+
+	blockMode.CryptBlocks(cryted, origData)
+
+	idBytes := make([]byte, 4)
+	binary.BigEndian.PutUint32(idBytes, uint32(len(cryted)))
+	cryted = append(idBytes, cryted...)
+
+	return cryted, nil
 }
 
-func (dsc *DESCrypto) Decrypt(ciphertext []byte) ([]byte, error) {
-	b := make([]byte, len(ciphertext))
+func (dsc *DESCrypto) Decrypt(cipherText []byte) ([]byte, error) {
+	dsc.readBuff = append(dsc.readBuff, cipherText...)
 
-	mode := cipher.NewCBCDecrypter(dsc.block, dsc.iv)
-	mode.CryptBlocks(b, ciphertext)
+	if dsc.msgLen == 0 {
+		if len(dsc.readBuff) >= 4 {
+			dsc.msgLen = binary.BigEndian.Uint32(dsc.readBuff[:4])
+			dsc.readBuff = dsc.readBuff[4:]
+		}
+	}
 
-	return dsc.unpad(b)
+	for dsc.msgLen <= uint32(len(dsc.readBuff)) {
+		msg := dsc.readBuff[:dsc.msgLen]
+		dsc.readBuff = dsc.readBuff[dsc.msgLen:]
+
+		blockMode := cipher.NewCBCDecrypter(dsc.block, dsc.iv)
+
+		origData := make([]byte, len(msg))
+
+		blockMode.CryptBlocks(origData, msg)
+
+		origData = dsc.pKCS5UnPadding(origData)
+
+		dsc.encReadBuff = append(dsc.encReadBuff, origData...)
+
+		if len(dsc.readBuff) >= 4 {
+			dsc.msgLen = binary.BigEndian.Uint32(dsc.readBuff[:4])
+			dsc.readBuff = dsc.readBuff[4:]
+		}
+	}
+
+	if len(dsc.encReadBuff) > maxBuffSize {
+		res := dsc.encReadBuff[:maxBuffSize]
+
+		dsc.encReadBuff = dsc.encReadBuff[maxBuffSize:]
+
+		return res, nil
+	} else {
+		res := dsc.encReadBuff
+
+		dsc.encReadBuff = nil
+
+		return res, nil
+	}
+}
+
+func (dsc *DESCrypto) IsHasToReturnSmth() bool {
+	if len(dsc.encReadBuff) != 0 {
+		return true
+	} else {
+		return false
+	}
 }

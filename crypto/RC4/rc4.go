@@ -50,3 +50,7 @@ func (rc *RC4Crypto) Decrypt(text []byte) ([]byte, error) {
 
 	return res, nil
 }
+
+func (rc *RC4Crypto) IsHasToReturnSmth() bool {
+	return false
+}

@@ -45,3 +45,7 @@ func (aesc *AESCrypto) Decrypt(text []byte) ([]byte, error) {
 
 	return res, nil
 }
+
+func (aesc *AESCrypto) IsHasToReturnSmth() bool {
+	return false
+}

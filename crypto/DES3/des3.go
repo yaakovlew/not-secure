@@ -79,3 +79,7 @@ func (tdsc *TripleDESCrypto) Decrypt(ciphertext []byte) ([]byte, error) {
 
 	return tdsc.unpad(b)
 }
+
+func (tdsc *TripleDESCrypto) IsHasToReturnSmth() bool {
+	return false
+}
