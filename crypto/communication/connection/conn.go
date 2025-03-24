@@ -5,6 +5,10 @@ import (
 	"time"
 )
 
+const (
+	MaxBUFFSize = 4096
+)
+
 type Encryption interface {
 	InitCrypto() (Encryption, error)
 	Encrypt(text []byte) ([]byte, error)

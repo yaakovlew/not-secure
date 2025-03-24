@@ -5,16 +5,19 @@ import (
 	"crypto/cipher"
 	"crypto/des"
 	"encoding/binary"
-	"errors"
+	"fmt"
 
 	"github.com/yaakovlew/not_secure/crypto/communication/connection"
 )
 
-const (
-	maxBuffSize = 4096
+var (
+	errInvalidKeySize = fmt.Errorf("invalid key size for DES: must be 8 bytes")
+	errInvalidIVSize  = fmt.Errorf("invalid initialization vector size for DES: must be 8 bytes")
 )
 
-var errInvalidKeySize = errors.New("invalid key size for DES: must be 8 bytes")
+const (
+	DesLen = 8
+)
 
 type DESCrypto struct {
 	key   []byte
@@ -27,17 +30,19 @@ type DESCrypto struct {
 	msgLen uint32
 }
 
-func NewDESCrypto(key []byte) (*DESCrypto, error) {
-	if len(key) != des.BlockSize {
+func NewDESCrypto(key []byte, iv []byte) (*DESCrypto, error) {
+	if len(key) != DesLen {
 		return nil, errInvalidKeySize
+	}
+
+	if len(iv) != DesLen {
+		return nil, errInvalidIVSize
 	}
 
 	block, err := des.NewCipher(key)
 	if err != nil {
 		return nil, err
 	}
-
-	iv := make([]byte, des.BlockSize)
 
 	return &DESCrypto{
 		msgLen: 0,
@@ -51,7 +56,7 @@ func NewDESCrypto(key []byte) (*DESCrypto, error) {
 }
 
 func (dsc *DESCrypto) InitCrypto() (connection.Encryption, error) {
-	return NewDESCrypto(dsc.key)
+	return NewDESCrypto(dsc.key, dsc.iv)
 }
 
 func (dsc *DESCrypto) pKCS5Padding(src []byte) []byte {
@@ -93,7 +98,7 @@ func (dsc *DESCrypto) Decrypt(cipherText []byte) ([]byte, error) {
 		}
 	}
 
-	for dsc.msgLen <= uint32(len(dsc.readBuff)) {
+	for dsc.msgLen <= uint32(len(dsc.readBuff)) && dsc.msgLen != 0 {
 		msg := dsc.readBuff[:dsc.msgLen]
 		dsc.readBuff = dsc.readBuff[dsc.msgLen:]
 
@@ -110,13 +115,15 @@ func (dsc *DESCrypto) Decrypt(cipherText []byte) ([]byte, error) {
 		if len(dsc.readBuff) >= 4 {
 			dsc.msgLen = binary.BigEndian.Uint32(dsc.readBuff[:4])
 			dsc.readBuff = dsc.readBuff[4:]
+		} else {
+			dsc.msgLen = 0
 		}
 	}
 
-	if len(dsc.encReadBuff) > maxBuffSize {
-		res := dsc.encReadBuff[:maxBuffSize]
+	if len(dsc.encReadBuff) > connection.MaxBUFFSize {
+		res := dsc.encReadBuff[:connection.MaxBUFFSize]
 
-		dsc.encReadBuff = dsc.encReadBuff[maxBuffSize:]
+		dsc.encReadBuff = dsc.encReadBuff[connection.MaxBUFFSize:]
 
 		return res, nil
 	} else {

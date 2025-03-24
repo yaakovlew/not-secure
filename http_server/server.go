@@ -16,11 +16,9 @@ type CryptoHTTPServer struct {
 	encryption connection.Encryption
 }
 
-func NewCryptoHTTPServer(server *http.Server, encryption connection.Encryption, key []byte) *CryptoHTTPServer {
+func NewCryptoHTTPServer(server *http.Server, encryption connection.Encryption) *CryptoHTTPServer {
 	return &CryptoHTTPServer{
 		server: server,
-
-		key: key,
 
 		encryption: encryption,
 	}

@@ -12,6 +12,7 @@ import (
 
 const (
 	key = "aabbccdd"
+	iv  = "aabbccdd"
 )
 
 func helloWorldHandler(w http.ResponseWriter, r *http.Request) {
@@ -54,7 +55,7 @@ func initRoutes() http.Handler {
 }
 
 func main() {
-	desTCP, err := des.NewDESCrypto([]byte(key))
+	desTCP, err := des.NewDESCrypto([]byte(key), []byte(iv))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -64,7 +65,7 @@ func main() {
 		Addr:    ":8000",
 	}
 
-	server := server.NewCryptoHTTPServer(serv, desTCP, []byte(key))
+	server := server.NewCryptoHTTPServer(serv, desTCP)
 
 	server.Start(":8000")
 }

@@ -14,6 +14,7 @@ import (
 
 const (
 	key = "aabbccdd"
+	iv  = "aabbccdd"
 )
 
 type reqinput struct {
@@ -23,7 +24,7 @@ type reqinput struct {
 func main() {
 	inpString := "abc"
 
-	desTCP, err := des.NewDESCrypto([]byte(key))
+	desTCP, err := des.NewDESCrypto([]byte(key), []byte(iv))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -39,7 +40,7 @@ func main() {
 		}
 
 		req, err := http.NewRequest("POST", "http://localhost:8000", bytes.NewBuffer(jsonBody))
-		resp, err := client.NewCryptoClient(desTCP, []byte(key)).Do(req)
+		resp, err := client.NewCryptoClient(desTCP).Do(req)
 		if err != nil {
 			panic(err)
 		}

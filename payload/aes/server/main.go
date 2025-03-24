@@ -64,7 +64,7 @@ func main() {
 		Addr:    ":8000",
 	}
 
-	server := server.NewCryptoHTTPServer(serv, aesTCP, []byte(key))
+	server := server.NewCryptoHTTPServer(serv, aesTCP)
 
 	server.Start(":8000")
 }
