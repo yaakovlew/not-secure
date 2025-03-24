@@ -12,11 +12,11 @@ import (
 
 var (
 	errInvalidKeySize = fmt.Errorf("invalid key size for 3DES: must be 24 bytes")
-	errInvalidIVSize  = fmt.Errorf("invalid initialization vector size for 3DES: must be 24 bytes")
+	errInvalidIVSize  = fmt.Errorf("invalid initialization vector size for 3DES: must be equal block size")
 )
 
 const (
-	tripleDesLen = 24
+	tripleDesKeyLen = 24
 )
 
 type TripleDESCrypto struct {
@@ -31,17 +31,17 @@ type TripleDESCrypto struct {
 }
 
 func NewTripleDESCrypto(key []byte, iv []byte) (*TripleDESCrypto, error) {
-	if len(key) != tripleDesLen {
+	if len(key) != tripleDesKeyLen {
 		return nil, errInvalidKeySize
-	}
-
-	if len(iv) != tripleDesLen {
-		return nil, errInvalidIVSize
 	}
 
 	block, err := des.NewTripleDESCipher(key)
 	if err != nil {
 		return nil, err
+	}
+
+	if len(iv) != block.BlockSize() {
+		return nil, errInvalidIVSize
 	}
 
 	return &TripleDESCrypto{

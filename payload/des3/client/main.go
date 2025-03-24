@@ -14,7 +14,7 @@ import (
 
 const (
 	key = "aabbccddaabbccddaabbccdd"
-	iv  = "aabbccddaabbccddaabbccdd"
+	iv  = "aabbccdd"
 )
 
 type reqinput struct {

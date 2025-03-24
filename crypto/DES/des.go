@@ -16,7 +16,7 @@ var (
 )
 
 const (
-	DesLen = 8
+	DesKeyLen = 8
 )
 
 type DESCrypto struct {
@@ -31,17 +31,17 @@ type DESCrypto struct {
 }
 
 func NewDESCrypto(key []byte, iv []byte) (*DESCrypto, error) {
-	if len(key) != DesLen {
+	if len(key) != DesKeyLen {
 		return nil, errInvalidKeySize
-	}
-
-	if len(iv) != DesLen {
-		return nil, errInvalidIVSize
 	}
 
 	block, err := des.NewCipher(key)
 	if err != nil {
 		return nil, err
+	}
+
+	if len(iv) != block.BlockSize() {
+		return nil, errInvalidIVSize
 	}
 
 	return &DESCrypto{

@@ -12,7 +12,7 @@ import (
 
 const (
 	key = "aabbccddaabbccddaabbccdd"
-	iv  = "aabbccddaabbccddaabbccdd"
+	iv  = "aabbccdd"
 )
 
 func helloWorldHandler(w http.ResponseWriter, r *http.Request) {
