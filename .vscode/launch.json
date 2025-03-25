@@ -59,6 +59,13 @@
 			"request": "launch",
 			"mode": "auto",
 			"program": "${workspaceFolder}/payload/rc4/server"
-		}
+		},
+		{
+			"name": "rsa",
+			"type": "go",
+			"request": "launch",
+			"mode": "auto",
+			"program": "${workspaceFolder}/payload/rsa"
+		},
 	]
 }
