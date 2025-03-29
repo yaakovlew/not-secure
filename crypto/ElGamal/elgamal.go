@@ -1,0 +1,110 @@
+package elgamal
+
+import (
+	"crypto/rand"
+	"encoding/binary"
+	"math/big"
+
+	"github.com/yaakovlew/not_secure/crypto/communication/connection"
+)
+
+type ElGamalCrypto struct {
+	priv *PrivateKey
+	buf  []byte
+}
+
+func NewElGamalCrypto(priv *PrivateKey) *ElGamalCrypto {
+	return &ElGamalCrypto{
+		priv: priv,
+		buf:  nil,
+	}
+}
+
+func (e ElGamalCrypto) InitCrypto() (connection.Encryption, error) {
+	return NewElGamalCrypto(e.priv), nil
+}
+
+func (e *ElGamalCrypto) Encrypt(msg []byte) ([]byte, error) {
+	var result []byte
+
+	blockSize := (e.priv.P.BitLen() - 1) / 8
+
+	for _, chunk := range e.chunkBy(msg, blockSize) {
+		// Преобразуем chunk в число
+		m := new(big.Int).SetBytes(chunk)
+
+		// Генерируем случайное k
+		k, err := rand.Int(rand.Reader, e.priv.P)
+		if err != nil {
+			return nil, err
+		}
+
+		a := new(big.Int).Exp(e.priv.G, k, e.priv.P)
+		s := new(big.Int).Exp(e.priv.Y, k, e.priv.P)
+		b := new(big.Int).Mod(new(big.Int).Mul(m, s), e.priv.P)
+
+		aBytes := a.Bytes()
+		bBytes := b.Bytes()
+
+		aBytesPadded := make([]byte, (e.priv.P.BitLen()+7)/8)
+		bBytesPadded := make([]byte, (e.priv.P.BitLen()+7)/8)
+
+		copy(aBytesPadded[len(aBytesPadded)-len(aBytes):], aBytes)
+		copy(bBytesPadded[len(bBytesPadded)-len(bBytes):], bBytes)
+
+		ciphertext := append(aBytesPadded, bBytesPadded...)
+
+		lenBytes := make([]byte, 4)
+		binary.BigEndian.PutUint32(lenBytes, uint32(len(ciphertext)))
+
+		data := append(lenBytes, ciphertext...)
+		result = append(result, data...)
+	}
+
+	return result, nil
+}
+
+func (e *ElGamalCrypto) Decrypt(ciphertext []byte) ([]byte, error) {
+	e.buf = append(e.buf, ciphertext...)
+	var res []byte
+
+	index := 0
+	for index <= len(e.buf) {
+		startData := index
+		endData := 4 + index
+		if len(e.buf) < endData {
+			break
+		}
+
+		chunkLen := binary.BigEndian.Uint32(e.buf[startData:endData])
+		if len(e.buf) < endData+int(chunkLen) {
+			break
+		}
+
+		encrypted := e.buf[endData : endData+int(chunkLen)]
+		halfLen := len(encrypted) / 2
+		a := new(big.Int).SetBytes(encrypted[:halfLen])
+		b := new(big.Int).SetBytes(encrypted[halfLen:])
+
+		s := new(big.Int).Exp(a, e.priv.X, e.priv.P)
+		s.ModInverse(s, e.priv.P)
+		m := new(big.Int).Mod(new(big.Int).Mul(b, s), e.priv.P)
+
+		res = append(res, m.Bytes()...)
+		index += int(chunkLen) + 4
+	}
+
+	e.buf = e.buf[index:]
+	return res, nil
+}
+
+func (e *ElGamalCrypto) chunkBy(items []byte, chunkSize int) (chunks [][]byte) {
+	for chunkSize < len(items) {
+		items, chunks = items[chunkSize:], append(chunks, items[0:chunkSize:chunkSize])
+	}
+	return append(chunks, items)
+}
+
+func (e *ElGamalCrypto) IsHasToReturnSmth() bool {
+	return false
+}
