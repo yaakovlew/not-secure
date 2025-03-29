@@ -3,9 +3,11 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
+	"time"
 
 	des3 "github.com/yaakovlew/not_secure/crypto/DES3"
 	client "github.com/yaakovlew/not_secure/http_client"
@@ -29,6 +31,8 @@ func main() {
 	}
 
 	for i := 0; i < 1000; i++ {
+		timeStart := time.Now()
+
 		reqData := reqinput{
 			Data: inpString,
 		}
@@ -52,6 +56,14 @@ func main() {
 		if err != nil {
 			panic(err)
 		}
+
+		diff := time.Now().Sub(timeStart)
+		fmt.Println()
+		fmt.Println()
+		fmt.Println("Length: ", len(inpString))
+		fmt.Printf("Time: %f s", diff.Seconds())
+		fmt.Println()
+		fmt.Println()
 
 		data := make(map[string]string)
 		if err := json.Unmarshal(response, &data); err != nil {

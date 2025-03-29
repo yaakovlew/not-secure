@@ -23,6 +23,7 @@ func execClient() {
 	rsa := rsa.NewRSACrypto(privKey)
 
 	for i := 0; i < 1000; i++ {
+		timeStart := time.Now()
 		reqData := reqinput{
 			Data: inpString,
 		}
@@ -46,6 +47,14 @@ func execClient() {
 		if err != nil {
 			panic(err)
 		}
+
+		diff := time.Now().Sub(timeStart)
+		fmt.Println()
+		fmt.Println()
+		fmt.Println("Length: ", len(inpString))
+		fmt.Printf("Time: %f s", diff.Seconds())
+		fmt.Println()
+		fmt.Println()
 
 		data := make(map[string]string)
 		if err := json.Unmarshal(response, &data); err != nil {
