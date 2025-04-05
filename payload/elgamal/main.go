@@ -34,7 +34,7 @@ func execClient(privKey *elgamal.PrivateKey) {
 		}
 
 		req, err := http.NewRequest("POST", "http://localhost:8000", bytes.NewBuffer(jsonBody))
-		resp, err := client.NewCryptoClient(rsa).Do(req)
+		resp, err := client.NewCryptoClient(http.DefaultClient, rsa).Do(req)
 		if err != nil {
 			panic(err)
 		}

@@ -41,7 +41,7 @@ func main() {
 		}
 
 		req, err := http.NewRequest("POST", "http://localhost:8000", bytes.NewBuffer(jsonBody))
-		resp, err := client.NewCryptoClient(aesTCP).Do(req)
+		resp, err := client.NewCryptoClient(http.DefaultClient, aesTCP).Do(req)
 		if err != nil {
 			panic(err)
 		}
@@ -54,9 +54,8 @@ func main() {
 		if err != nil {
 			panic(err)
 		}
-		timeEnd := time.Now()
 
-		diff := timeEnd.Sub(timeStart)
+		diff := time.Now().Sub(timeStart)
 		fmt.Println()
 		fmt.Println()
 		fmt.Println("Length: ", len(inpString))

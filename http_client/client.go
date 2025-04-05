@@ -8,7 +8,7 @@ import (
 	"github.com/yaakovlew/not_secure/crypto/communication/connection"
 )
 
-func NewCryptoClient(encryption connection.Encryption) *http.Client {
+func NewCryptoClient(client *http.Client, encryption connection.Encryption) *http.Client {
 	dialer := &net.Dialer{}
 
 	transport := &http.Transport{
@@ -32,9 +32,7 @@ func NewCryptoClient(encryption connection.Encryption) *http.Client {
 		},
 	}
 
-	client := &http.Client{
-		Transport: transport,
-	}
+	client.Transport = transport
 
 	return client
 }

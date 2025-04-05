@@ -43,7 +43,7 @@ func main() {
 		}
 
 		req, err := http.NewRequest("POST", "http://localhost:8000", bytes.NewBuffer(jsonBody))
-		resp, err := client.NewCryptoClient(des3TCP).Do(req)
+		resp, err := client.NewCryptoClient(http.DefaultClient, des3TCP).Do(req)
 		if err != nil {
 			panic(err)
 		}

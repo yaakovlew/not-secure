@@ -42,7 +42,7 @@ func main() {
 		}
 
 		req, err := http.NewRequest("POST", "http://localhost:8000", bytes.NewBuffer(jsonBody))
-		resp, err := client.NewCryptoClient(rc4TCP).Do(req)
+		resp, err := client.NewCryptoClient(http.DefaultClient, rc4TCP).Do(req)
 		if err != nil {
 			panic(err)
 		}
