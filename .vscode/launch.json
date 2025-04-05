@@ -5,6 +5,20 @@
 	"version": "0.2.0",
 	"configurations": [
 		{
+			"name": "default-client",
+			"type": "go",
+			"request": "launch",
+			"mode": "auto",
+			"program": "${workspaceFolder}/payload/default/client"
+		},
+		{
+			"name": "default-server",
+			"type": "go",
+			"request": "launch",
+			"mode": "auto",
+			"program": "${workspaceFolder}/payload/default/server"
+		},
+		{
 			"name": "aes-client",
 			"type": "go",
 			"request": "launch",
