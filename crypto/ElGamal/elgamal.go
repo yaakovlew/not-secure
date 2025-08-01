@@ -8,6 +8,38 @@ import (
 	"github.com/yaakovlew/not_secure/crypto/communication/connection"
 )
 
+type PrivateKey struct {
+	PublicKey
+	X *big.Int
+}
+
+type PublicKey struct {
+	G, P, Y *big.Int
+}
+
+func GenerateKeys(str string) (*PrivateKey, error) {
+	p, _ := new(big.Int).SetString(str, 16)
+
+	g := big.NewInt(2)
+
+	x, err := rand.Int(rand.Reader, new(big.Int).Sub(p, big.NewInt(2)))
+	if err != nil {
+		return nil, err
+	}
+	x.Add(x, big.NewInt(1))
+
+	y := new(big.Int).Exp(g, x, p)
+
+	return &PrivateKey{
+		PublicKey: PublicKey{
+			G: g,
+			P: p,
+			Y: y,
+		},
+		X: x,
+	}, nil
+}
+
 type ElGamalCrypto struct {
 	priv *PrivateKey
 	buf  []byte
@@ -30,10 +62,8 @@ func (e *ElGamalCrypto) Encrypt(msg []byte) ([]byte, error) {
 	blockSize := (e.priv.P.BitLen() - 1) / 8
 
 	for _, chunk := range e.chunkBy(msg, blockSize) {
-		// Преобразуем chunk в число
 		m := new(big.Int).SetBytes(chunk)
 
-		// Генерируем случайное k
 		k, err := rand.Int(rand.Reader, e.priv.P)
 		if err != nil {
 			return nil, err

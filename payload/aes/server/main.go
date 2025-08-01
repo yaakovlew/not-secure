@@ -11,7 +11,8 @@ import (
 )
 
 const (
-	key = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	key = "aabbccddaabbccddaabbccddaabbccdd"
+	iv  = "aabbccddaabbccdd"
 )
 
 func helloWorldHandler(w http.ResponseWriter, r *http.Request) {
@@ -54,7 +55,7 @@ func initRoutes() http.Handler {
 }
 
 func main() {
-	aesTCP, err := aes.NewAESCrypto([]byte(key))
+	aesTCP, err := aes.NewAESCrypto([]byte(key), []byte(iv))
 	if err != nil {
 		log.Fatal(err)
 	}

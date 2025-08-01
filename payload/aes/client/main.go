@@ -14,7 +14,8 @@ import (
 )
 
 const (
-	key = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	key = "aabbccddaabbccddaabbccddaabbccdd"
+	iv  = "aabbccddaabbccdd"
 )
 
 type reqinput struct {
@@ -24,13 +25,14 @@ type reqinput struct {
 func main() {
 	inpString := "abc"
 
-	aesTCP, err := aes.NewAESCrypto([]byte(key))
+	desTCP, err := aes.NewAESCrypto([]byte(key), []byte(iv))
 	if err != nil {
 		log.Fatal(err)
 	}
 
 	for i := 0; i < 1000; i++ {
 		timeStart := time.Now()
+
 		reqData := reqinput{
 			Data: inpString,
 		}
@@ -41,7 +43,7 @@ func main() {
 		}
 
 		req, err := http.NewRequest("POST", "http://localhost:8000", bytes.NewBuffer(jsonBody))
-		resp, err := client.NewCryptoClient(http.DefaultClient, aesTCP).Do(req)
+		resp, err := client.NewCryptoClient(http.DefaultClient, desTCP).Do(req)
 		if err != nil {
 			panic(err)
 		}
