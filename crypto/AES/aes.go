@@ -9,25 +9,27 @@ import (
 
 type AESCrypto struct {
 	key    []byte
+	iv     []byte
 	stream cipher.Stream
 }
 
-func NewAESCrypto(key []byte) (*AESCrypto, error) {
+func NewAESCrypto(key []byte, iv []byte) (*AESCrypto, error) {
 	block, err := aes.NewCipher(key)
 	if err != nil {
 		return nil, err
 	}
 
-	stream := cipher.NewCTR(block, make([]byte, block.BlockSize()))
+	stream := cipher.NewCTR(block, iv)
 
 	return &AESCrypto{
 		key:    key,
+		iv:     iv,
 		stream: stream,
 	}, nil
 }
 
 func (aesc *AESCrypto) InitCrypto() (connection.Encryption, error) {
-	return NewAESCrypto(aesc.key)
+	return NewAESCrypto(aesc.key, aesc.iv)
 }
 
 func (aesc *AESCrypto) Encrypt(text []byte) ([]byte, error) {

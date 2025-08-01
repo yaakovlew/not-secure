@@ -1,9 +1,9 @@
 package rsa
 
 import (
-	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
+	"crypto/sha512"
 	"encoding/binary"
 
 	"github.com/yaakovlew/not_secure/crypto/communication/connection"
@@ -26,7 +26,7 @@ func (r RSACrypto) InitCrypto() (connection.Encryption, error) {
 }
 
 func (s *RSACrypto) Encrypt(msg []byte) ([]byte, error) {
-	hash := crypto.SHA512.New()
+	hash := sha512.New()
 
 	var chunkSize = s.priv.PublicKey.N.BitLen()/8 - 2*hash.Size() - 2
 	var result []byte
@@ -50,7 +50,7 @@ func (s *RSACrypto) Encrypt(msg []byte) ([]byte, error) {
 }
 
 func (s *RSACrypto) Decrypt(ciphertext []byte) ([]byte, error) {
-	hash := crypto.SHA512.New()
+	hash := sha512.New()
 	var res []byte
 
 	s.buf = append(s.buf, ciphertext...)
