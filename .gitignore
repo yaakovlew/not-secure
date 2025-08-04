@@ -27,3 +27,4 @@ go.work.sum
 # internal files
 .vscode
 .payload
+.idea
