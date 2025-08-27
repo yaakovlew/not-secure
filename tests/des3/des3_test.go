@@ -6,7 +6,6 @@ import (
 
 	des3 "github.com/yaakovlew/not_secure/crypto/DES3"
 	client "github.com/yaakovlew/not_secure/http_client"
-	"github.com/yaakovlew/not_secure/tests/request"
 )
 
 const (
@@ -43,7 +42,7 @@ func TestDes3ClientServer(t *testing.T) {
 
 			client := client.NewCryptoClient(http.DefaultClient, des3TCP)
 
-			data, err := request.Do(client, test.data)
+			data, err := request(client, test.data)
 			if err != nil {
 				t.Fatal(err.Error())
 			}
@@ -69,7 +68,7 @@ func BenchmarkDes3ClientServer(b *testing.B) {
 	b.ResetTimer()
 
 	for i := 0; i < b.N; i++ {
-		_, err := request.Do(client, payload)
+		_, err := request(client, payload)
 		if err != nil {
 			b.Fatalf("request failed: %v", err)
 		}

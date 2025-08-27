@@ -6,24 +6,27 @@ import (
 )
 
 func TestElGamal_EncryptDecrypt(t *testing.T) {
-
 	testTable := []struct {
 		name      string
+		key       string
 		plainText string
 		success   bool
 	}{
 		{
 			"OK1",
+			"abcd",
 			"Hello world",
 			true,
 		},
 		{
 			"OK2",
+			"abcd",
 			"",
 			true,
 		},
 		{
 			"OK3",
+			"abcd",
 			"sdfsdfsdfsdfs sdfsdf sdfsdf",
 			true,
 		},
