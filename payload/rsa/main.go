@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
-	rsa "github.com/yaakovlew/not_secure/crypto/RSA"
-	client "github.com/yaakovlew/not_secure/http_client"
-	server "github.com/yaakovlew/not_secure/http_server"
+	rsa "github.com/yaakovlew/not-secure/crypto/RSA"
+	client "github.com/yaakovlew/not-secure/http_client"
+	server "github.com/yaakovlew/not-secure/http_server"
 )
 
 type reqinput struct {

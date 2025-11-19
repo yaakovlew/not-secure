@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	aes "github.com/yaakovlew/not_secure/crypto/AES"
-	server "github.com/yaakovlew/not_secure/http_server"
+	aes "github.com/yaakovlew/not-secure/crypto/AES"
+	server "github.com/yaakovlew/not-secure/http_server"
 )
 
 const (

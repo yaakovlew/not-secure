@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
-	elgamal "github.com/yaakovlew/not_secure/crypto/ElGamal"
-	client "github.com/yaakovlew/not_secure/http_client"
-	server "github.com/yaakovlew/not_secure/http_server"
+	elgamal "github.com/yaakovlew/not-secure/crypto/ElGamal"
+	client "github.com/yaakovlew/not-secure/http_client"
+	server "github.com/yaakovlew/not-secure/http_server"
 )
 
 type reqinput struct {

@@ -5,7 +5,7 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/yaakovlew/not_secure/crypto/communication/connection"
+	"github.com/yaakovlew/not-secure/crypto/communication/connection"
 )
 
 func NewCryptoClient(client *http.Client, encryption connection.Encryption) *http.Client {

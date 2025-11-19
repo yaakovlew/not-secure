@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	des3 "github.com/yaakovlew/not_secure/crypto/DES3"
-	server "github.com/yaakovlew/not_secure/http_server"
+	des3 "github.com/yaakovlew/not-secure/crypto/DES3"
+	server "github.com/yaakovlew/not-secure/http_server"
 )
 
 const (

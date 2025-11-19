@@ -6,7 +6,7 @@ import (
 	"crypto/sha512"
 	"encoding/binary"
 
-	"github.com/yaakovlew/not_secure/crypto/communication/connection"
+	"github.com/yaakovlew/not-secure/crypto/communication/connection"
 )
 
 type RSACrypto struct {

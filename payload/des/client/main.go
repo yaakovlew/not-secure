@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"time"
 
-	des "github.com/yaakovlew/not_secure/crypto/DES"
-	client "github.com/yaakovlew/not_secure/http_client"
+	des "github.com/yaakovlew/not-secure/crypto/DES"
+	client "github.com/yaakovlew/not-secure/http_client"
 )
 
 const (

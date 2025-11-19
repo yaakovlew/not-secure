@@ -3,7 +3,7 @@ package communication
 import (
 	"net"
 
-	"github.com/yaakovlew/not_secure/crypto/communication/connection"
+	"github.com/yaakovlew/not-secure/crypto/communication/connection"
 )
 
 type CryptoListener struct {

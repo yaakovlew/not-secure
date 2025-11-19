@@ -5,8 +5,8 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/yaakovlew/not_secure/crypto/communication"
-	"github.com/yaakovlew/not_secure/crypto/communication/connection"
+	"github.com/yaakovlew/not-secure/crypto/communication"
+	"github.com/yaakovlew/not-secure/crypto/communication/connection"
 )
 
 type CryptoHTTPServer struct {

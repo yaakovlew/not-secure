@@ -7,7 +7,7 @@ import (
 	"encoding/binary"
 	"fmt"
 
-	"github.com/yaakovlew/not_secure/crypto/communication/connection"
+	"github.com/yaakovlew/not-secure/crypto/communication/connection"
 )
 
 var (

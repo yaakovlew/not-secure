@@ -6,8 +6,8 @@ import (
 	"log"
 	"net/http"
 
-	rc4 "github.com/yaakovlew/not_secure/crypto/RC4"
-	server "github.com/yaakovlew/not_secure/http_server"
+	rc4 "github.com/yaakovlew/not-secure/crypto/RC4"
+	server "github.com/yaakovlew/not-secure/http_server"
 )
 
 const (
