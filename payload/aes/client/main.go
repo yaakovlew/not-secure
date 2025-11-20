@@ -25,7 +25,7 @@ type reqinput struct {
 func main() {
 	inpString := "abc"
 
-	desTCP, err := aes.NewAESCrypto([]byte(key), []byte(iv))
+	aesTCP, err := aes.NewAESCrypto([]byte(key), []byte(iv))
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -43,7 +43,7 @@ func main() {
 		}
 
 		req, err := http.NewRequest("POST", "http://localhost:8000", bytes.NewBuffer(jsonBody))
-		resp, err := client.NewCryptoClient(http.DefaultClient, desTCP).Do(req)
+		resp, err := client.NewCryptoClient(http.DefaultClient, aesTCP).Do(req)
 		if err != nil {
 			panic(err)
 		}
@@ -62,6 +62,7 @@ func main() {
 		fmt.Println()
 		fmt.Println("Length: ", len(inpString))
 		fmt.Printf("Time: %f s", diff.Seconds())
+		fmt.Println(string(response))
 		fmt.Println()
 		fmt.Println()
 

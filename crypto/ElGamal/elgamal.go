@@ -42,13 +42,18 @@ func GenerateKeys(str string) (*PrivateKey, error) {
 
 type ElGamalCrypto struct {
 	priv *PrivateKey
-	buf  []byte
+
+	buff      []byte
+	writeBuff []byte
+
+	readPackageIdx  uint32
+	writePackageIdx uint32
 }
 
 func NewElGamalCrypto(priv *PrivateKey) *ElGamalCrypto {
 	return &ElGamalCrypto{
 		priv: priv,
-		buf:  nil,
+		buff: nil,
 	}
 }
 
@@ -56,12 +61,19 @@ func (e ElGamalCrypto) InitCrypto() (connection.Encryption, error) {
 	return NewElGamalCrypto(e.priv), nil
 }
 
-func (e *ElGamalCrypto) Encrypt(msg []byte) ([]byte, error) {
+func (e *ElGamalCrypto) Encrypt(isOnlyOnePackage bool, msg []byte) ([]byte, error) {
 	var result []byte
 
 	blockSize := (e.priv.P.BitLen() - 1) / 8
 
 	for _, chunk := range e.chunkBy(msg, blockSize) {
+		if isOnlyOnePackage {
+			if e.writePackageIdx > 0 {
+				e.writeBuff = append(e.writeBuff, chunk...)
+				continue
+			}
+		}
+
 		m := new(big.Int).SetBytes(chunk)
 
 		k, err := rand.Int(rand.Reader, e.priv.P)
@@ -89,29 +101,39 @@ func (e *ElGamalCrypto) Encrypt(msg []byte) ([]byte, error) {
 
 		data := append(lenBytes, ciphertext...)
 		result = append(result, data...)
+
+		e.writePackageIdx++
 	}
 
 	return result, nil
 }
 
-func (e *ElGamalCrypto) Decrypt(ciphertext []byte) ([]byte, error) {
-	e.buf = append(e.buf, ciphertext...)
+func (e *ElGamalCrypto) Decrypt(isOnlyOnePackage bool, ciphertext []byte) ([]byte, error) {
+	e.buff = append(e.buff, ciphertext...)
+
+	if isOnlyOnePackage {
+		if e.readPackageIdx == 2 {
+			return nil, nil
+		}
+	}
+
 	var res []byte
 
 	index := 0
-	for index <= len(e.buf) {
+	for index <= len(e.buff) {
 		startData := index
 		endData := 4 + index
-		if len(e.buf) < endData {
+		if len(e.buff) < endData {
 			break
 		}
 
-		chunkLen := binary.BigEndian.Uint32(e.buf[startData:endData])
-		if len(e.buf) < endData+int(chunkLen) {
+		chunkLen := binary.BigEndian.Uint32(e.buff[startData:endData])
+		e.readPackageIdx++
+		if len(e.buff) < endData+int(chunkLen) {
 			break
 		}
 
-		encrypted := e.buf[endData : endData+int(chunkLen)]
+		encrypted := e.buff[endData : endData+int(chunkLen)]
 		halfLen := len(encrypted) / 2
 		a := new(big.Int).SetBytes(encrypted[:halfLen])
 		b := new(big.Int).SetBytes(encrypted[halfLen:])
@@ -124,7 +146,7 @@ func (e *ElGamalCrypto) Decrypt(ciphertext []byte) ([]byte, error) {
 		index += int(chunkLen) + 4
 	}
 
-	e.buf = e.buf[index:]
+	e.buff = e.buff[index:]
 	return res, nil
 }
 
@@ -137,4 +159,12 @@ func (e *ElGamalCrypto) chunkBy(items []byte, chunkSize int) (chunks [][]byte) {
 
 func (e *ElGamalCrypto) IsHasToReturnSmth() bool {
 	return false
+}
+
+func (e *ElGamalCrypto) GetReadBuff() []byte {
+	return e.buff
+}
+
+func (e *ElGamalCrypto) GetWriteBuff() []byte {
+	return e.writeBuff
 }

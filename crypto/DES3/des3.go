@@ -28,6 +28,9 @@ type TripleDESCrypto struct {
 	readBuff    []byte
 
 	msgLen uint32
+
+	readPackageIdx  uint32
+	writePackageIdx uint32
 }
 
 func NewTripleDESCrypto(key []byte, iv []byte) (*TripleDESCrypto, error) {
@@ -67,7 +70,7 @@ func (tdsc *TripleDESCrypto) pKCS5UnPadding(src []byte) []byte {
 
 	return src[:(length - unpadding)]
 }
-func (tdsc *TripleDESCrypto) Encrypt(plainText []byte) ([]byte, error) {
+func (tdsc *TripleDESCrypto) Encrypt(isOnlyOnePackage bool, plainText []byte) ([]byte, error) {
 	origData := tdsc.pKCS5Padding(plainText)
 
 	blockMode := cipher.NewCBCEncrypter(tdsc.block, tdsc.iv)
@@ -79,17 +82,25 @@ func (tdsc *TripleDESCrypto) Encrypt(plainText []byte) ([]byte, error) {
 	idBytes := make([]byte, 4)
 	binary.BigEndian.PutUint32(idBytes, uint32(len(cryted)))
 	cryted = append(idBytes, cryted...)
+	tdsc.writePackageIdx++
 
 	return cryted, nil
 }
 
-func (tdsc *TripleDESCrypto) Decrypt(cipherText []byte) ([]byte, error) {
+func (tdsc *TripleDESCrypto) Decrypt(isOnlyOnePackage bool, cipherText []byte) ([]byte, error) {
 	tdsc.readBuff = append(tdsc.readBuff, cipherText...)
+
+	if isOnlyOnePackage {
+		if tdsc.readPackageIdx == 2 {
+			return nil, nil
+		}
+	}
 
 	if tdsc.msgLen == 0 {
 		if len(tdsc.readBuff) >= 4 {
 			tdsc.msgLen = binary.BigEndian.Uint32(tdsc.readBuff[:4])
 			tdsc.readBuff = tdsc.readBuff[4:]
+			tdsc.readPackageIdx++
 		}
 	}
 
@@ -136,4 +147,12 @@ func (tdsc *TripleDESCrypto) IsHasToReturnSmth() bool {
 	} else {
 		return false
 	}
+}
+
+func (tdsc *TripleDESCrypto) GetReadBuff() []byte {
+	return tdsc.readBuff
+}
+
+func (tdsc *TripleDESCrypto) GetWriteBuff() []byte {
+	return tdsc.encReadBuff
 }

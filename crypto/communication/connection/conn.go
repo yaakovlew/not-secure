@@ -11,10 +11,12 @@ const (
 
 type Encryption interface {
 	InitCrypto() (Encryption, error)
-	Encrypt(text []byte) ([]byte, error)
-	Decrypt(text []byte) ([]byte, error)
+	Encrypt(isOnlyOnePackage bool, text []byte) ([]byte, error)
+	Decrypt(isOnlyOnePackage bool, text []byte) ([]byte, error)
 
 	IsHasToReturnSmth() bool
+	GetReadBuff() []byte
+	GetWriteBuff() []byte
 }
 
 type CryptoConn struct {
@@ -40,7 +42,7 @@ func (e *CryptoConn) Read(b []byte) (n int, err error) {
 		}
 	}
 
-	if data, err := e.encryption.Decrypt(ciphertext[:n]); err != nil {
+	if data, err := e.encryption.Decrypt(false, ciphertext[:n]); err != nil {
 		return n, err
 	} else {
 		copy(b, data)
@@ -50,7 +52,7 @@ func (e *CryptoConn) Read(b []byte) (n int, err error) {
 }
 
 func (e *CryptoConn) Write(b []byte) (n int, err error) {
-	ciphertext, err := e.encryption.Encrypt(b)
+	ciphertext, err := e.encryption.Encrypt(false, b)
 	if err != nil {
 		return n, err
 	}

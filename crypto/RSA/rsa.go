@@ -11,13 +11,18 @@ import (
 
 type RSACrypto struct {
 	priv *rsa.PrivateKey
-	buf  []byte
+
+	buff      []byte
+	writeBuff []byte
+
+	readPackageIdx  uint32
+	writePackageIdx uint32
 }
 
 func NewRSACrypto(priv *rsa.PrivateKey) *RSACrypto {
 	return &RSACrypto{
 		priv: priv,
-		buf:  nil,
+		buff: nil,
 	}
 }
 
@@ -25,13 +30,20 @@ func (r RSACrypto) InitCrypto() (connection.Encryption, error) {
 	return NewRSACrypto(r.priv), nil
 }
 
-func (s *RSACrypto) Encrypt(msg []byte) ([]byte, error) {
+func (s *RSACrypto) Encrypt(isOnlyOnePackage bool, msg []byte) ([]byte, error) {
 	hash := sha512.New()
 
 	var chunkSize = s.priv.PublicKey.N.BitLen()/8 - 2*hash.Size() - 2
 	var result []byte
 	chunks := s.chunkBy(msg, chunkSize)
 	for _, chunk := range chunks {
+		if isOnlyOnePackage {
+			if s.writePackageIdx > 0 {
+				s.writeBuff = append(s.writeBuff, chunk...)
+				continue
+			}
+		}
+
 		var data []byte
 		ciphertext, err := rsa.EncryptOAEP(hash, rand.Reader, &s.priv.PublicKey, chunk, nil)
 		if err != nil {
@@ -44,28 +56,35 @@ func (s *RSACrypto) Encrypt(msg []byte) ([]byte, error) {
 		data = append(data, ciphertext...)
 
 		result = append(result, data...)
+		s.writePackageIdx++
 	}
 
 	return result, nil
 }
 
-func (s *RSACrypto) Decrypt(ciphertext []byte) ([]byte, error) {
+func (s *RSACrypto) Decrypt(isOnlyOnePackage bool, ciphertext []byte) ([]byte, error) {
+	s.buff = append(s.buff, ciphertext...)
+
+	if isOnlyOnePackage {
+		if s.readPackageIdx == 2 {
+			return nil, nil
+		}
+	}
+
 	hash := sha512.New()
 	var res []byte
 
-	s.buf = append(s.buf, ciphertext...)
-
 	index := 0
-	for index < len(s.buf) {
+	for index < len(s.buff) {
 		startData := index
 		endData := 4 + index
-		chunkLen := binary.BigEndian.Uint32(s.buf[startData:endData])
+		chunkLen := binary.BigEndian.Uint32(s.buff[startData:endData])
 
-		if len(s.buf) < endData+int(chunkLen) {
+		if len(s.buff) < endData+int(chunkLen) {
 			break
 		}
 
-		for _, chnk := range s.chunkBy(s.buf[endData:endData+int(chunkLen)], s.priv.N.BitLen()/8) {
+		for _, chnk := range s.chunkBy(s.buff[endData:endData+int(chunkLen)], s.priv.N.BitLen()/8) {
 			plaintext, err := rsa.DecryptOAEP(hash, rand.Reader, s.priv, chnk, nil)
 			if err != nil {
 				return []byte{}, err
@@ -74,9 +93,10 @@ func (s *RSACrypto) Decrypt(ciphertext []byte) ([]byte, error) {
 		}
 
 		index += int(chunkLen) + 4
+		s.readPackageIdx++
 	}
 
-	s.buf = s.buf[index:]
+	s.buff = s.buff[index:]
 
 	return res, nil
 }
@@ -90,4 +110,12 @@ func (s RSACrypto) chunkBy(items []byte, chunkSize int) (chunks [][]byte) {
 
 func (s *RSACrypto) IsHasToReturnSmth() bool {
 	return false
+}
+
+func (s *RSACrypto) GetReadBuff() []byte {
+	return s.buff
+}
+
+func (s *RSACrypto) GetWriteBuff() []byte {
+	return s.writeBuff
 }
